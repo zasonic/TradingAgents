@@ -5,13 +5,15 @@ import json
 from datetime import datetime
 from io import StringIO
 
+from .vendor_errors import MissingAPIKeyError, VendorDataError
+
 API_BASE_URL = "https://www.alphavantage.co/query"
 
 def get_api_key() -> str:
     """Retrieve the API key for Alpha Vantage from environment variables."""
     api_key = os.getenv("ALPHA_VANTAGE_API_KEY")
     if not api_key:
-        raise ValueError("ALPHA_VANTAGE_API_KEY environment variable is not set.")
+        raise MissingAPIKeyError("ALPHA_VANTAGE_API_KEY environment variable is not set.")
     return api_key
 
 def format_datetime_for_api(date_input) -> str:
@@ -35,7 +37,7 @@ def format_datetime_for_api(date_input) -> str:
     else:
         raise ValueError(f"Date must be string or datetime object, got {type(date_input)}")
 
-class AlphaVantageRateLimitError(Exception):
+class AlphaVantageRateLimitError(VendorDataError):
     """Exception raised when Alpha Vantage API rate limit is exceeded."""
     pass
 

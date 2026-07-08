@@ -37,14 +37,25 @@ DEFAULT_CONFIG = {
     "max_recur_limit": 100,
     # Data vendor configuration
     # Category-level configuration (default for all tools in category)
+    # "openbb" routes through the OpenBB Platform (requires the optional
+    # extra: pip install "tradingagents[openbb]") and unlocks 35+ providers.
     "data_vendors": {
-        "core_stock_apis": "yfinance",       # Options: alpha_vantage, yfinance
-        "technical_indicators": "yfinance",  # Options: alpha_vantage, yfinance
-        "fundamental_data": "yfinance",      # Options: alpha_vantage, yfinance
-        "news_data": "yfinance",             # Options: alpha_vantage, yfinance
+        "core_stock_apis": "yfinance",       # Options: alpha_vantage, yfinance, openbb
+        "technical_indicators": "yfinance",  # Options: alpha_vantage, yfinance, openbb
+        "fundamental_data": "yfinance",      # Options: alpha_vantage, yfinance, openbb
+        "news_data": "yfinance",             # Options: alpha_vantage, yfinance, openbb
     },
     # Tool-level configuration (takes precedence over category-level)
     "tool_vendors": {
         # Example: "get_stock_data": "alpha_vantage",  # Override category default
     },
+    # When the "openbb" vendor is used: which OpenBB provider serves each
+    # method. Unset methods use keyless defaults (yfinance, sec) — see
+    # dataflows/openbb_vendor.py:DEFAULT_PROVIDERS. Users with OpenBB
+    # credentials configured (e.g. OPENBB_FMP_API_KEY) can upgrade sources
+    # here without any code changes, e.g. "get_balance_sheet": "fmp".
+    "openbb_providers": {},
+    # Enable the Webwright live-web research tool for analysts (requires the
+    # `webwright` CLI on PATH and an LLM API key; slow — opt-in).
+    "web_research_enabled": False,
 }

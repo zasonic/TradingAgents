@@ -47,16 +47,9 @@ def get_YFin_data_online(
 
     return header + csv_string
 
-def get_stock_stats_indicators_window(
-    symbol: Annotated[str, "ticker symbol of the company"],
-    indicator: Annotated[str, "technical indicator to get the analysis and report of"],
-    curr_date: Annotated[
-        str, "The current trading date you are trading on, YYYY-mm-dd"
-    ],
-    look_back_days: Annotated[int, "how many days to look back"],
-) -> str:
-
-    best_ind_params = {
+# Supported technical indicators and their usage descriptions, shared by all
+# vendor implementations that compute indicators via stockstats.
+SUPPORTED_INDICATORS = {
         # Moving Averages
         "close_50_sma": (
             "50 SMA: A medium-term trend indicator. "
@@ -128,6 +121,18 @@ def get_stock_stats_indicators_window(
             "Tips: Use alongside RSI or MACD to confirm signals; divergence between price and MFI can indicate potential reversals."
         ),
     }
+
+
+def get_stock_stats_indicators_window(
+    symbol: Annotated[str, "ticker symbol of the company"],
+    indicator: Annotated[str, "technical indicator to get the analysis and report of"],
+    curr_date: Annotated[
+        str, "The current trading date you are trading on, YYYY-mm-dd"
+    ],
+    look_back_days: Annotated[int, "how many days to look back"],
+) -> str:
+
+    best_ind_params = SUPPORTED_INDICATORS
 
     if indicator not in best_ind_params:
         raise ValueError(

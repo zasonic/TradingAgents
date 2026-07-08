@@ -18,6 +18,21 @@ from tradingagents.agents.utils.news_data_tools import (
     get_insider_transactions,
     get_global_news
 )
+from tradingagents.agents.utils.web_research_tools import (
+    research_web
+)
+
+
+def get_web_research_tools() -> list:
+    """Return the opt-in live-web research tools (Webwright bridge).
+
+    Empty unless ``web_research_enabled`` is set in config: the tool shells
+    out to a browser agent, which is slow and costs LLM tokens.
+    """
+    from tradingagents.dataflows.config import get_config
+    if get_config().get("web_research_enabled"):
+        return [research_web]
+    return []
 
 
 def get_language_instruction() -> str:
