@@ -91,16 +91,23 @@ other agents. Webwright ships a `finance_tools.yaml` overlay (in the
 Webwright repo) that advertises this command and the OpenBB REST API to its
 browser agent.
 
-## Future work (Phase 4)
+## 4. Phase 4: the closed loop
 
-- **MCP skill bundle:** emit a `tradingagents` SKILL.md via `openbb-mcp`'s
-  skills system so coding agents discover `analyze`/`runs` with guidance.
-- **OpenBB Workspace copilot:** register in `/agents.json`
-  (`extensions/platform_api`) and stream agent progress by adapting the
-  LangChain-callback pattern in `cli/stats_handler.py` to SSE.
-- **Close the memory loop:** an `obb.tradingagents.reflect` command feeding
-  realized returns from `obb.equity.price.historical` into
-  `agents/utils/memory.py:TradingMemoryLog`, so OpenBB data grades past
-  decisions.
-- **Job-style endpoints:** submit/status/result variants of `analyze` for
-  long-running REST/Workspace use.
+- **Memory grading** (`tradingagents/dataflows/returns.py`,
+  `tradingagents/graph/reflection_service.py`): realized raw and SPY-alpha
+  returns are fetched through the configured data vendors (OpenBB included,
+  with the usual fallback chain) and turned into LLM reflections appended to
+  the memory log. Exposed as `obb.tradingagents.reflect` — OpenBB data
+  grading TradingAgents' past decisions on demand, for all tickers at once.
+- **Background jobs:** `obb.tradingagents.analyze_submit` / `analyze_status`
+  / `analyze_result` run the multi-minute analysis off-request; consumers
+  (e.g. the DDay Trading desktop app) submit and poll instead of holding an
+  HTTP call open.
+- **MCP skill:** a `tradingagents` SKILL.md ships in
+  `openbb_mcp_server/skills/`, teaching MCP clients tool activation, the
+  submit→poll→result flow, and the reflect loop.
+- **Workspace copilot:** the extension contributes to `/agents.json`
+  route-based discovery (`GET /api/v1/tradingagents/agents.json`, merged by
+  the `openbb-api` launcher) and implements a streaming SSE backend at
+  `POST /api/v1/tradingagents/v1/query` — ask it to "analyze NVDA on
+  2026-07-07" from OpenBB Workspace.
