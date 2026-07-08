@@ -1197,6 +1197,37 @@ def run_analysis(checkpoint: bool = False):
         display_complete_report(final_state)
 
 
+def run_headless_analysis(ticker: str, date: str, json_output: bool) -> None:
+    """Run a full analysis without the interactive prompts or live dashboard.
+
+    Designed for scripting and for invocation by other agents (e.g. the
+    Webwright browser agent or a cron job): prints a single JSON object (or a
+    plain-text summary) to stdout and nothing else.
+    """
+    import json as json_module
+
+    config = DEFAULT_CONFIG.copy()
+    graph = TradingAgentsGraph(config=config)
+    final_state, decision = graph.propagate(ticker.upper(), date)
+
+    payload = {
+        "symbol": ticker.upper(),
+        "trade_date": date,
+        "decision": decision,
+        "final_trade_decision": final_state.get("final_trade_decision"),
+        "investment_plan": final_state.get("investment_plan"),
+        "market_report": final_state.get("market_report"),
+        "sentiment_report": final_state.get("sentiment_report"),
+        "news_report": final_state.get("news_report"),
+        "fundamentals_report": final_state.get("fundamentals_report"),
+    }
+    if json_output:
+        print(json_module.dumps(payload, ensure_ascii=False))
+    else:
+        print(f"{ticker.upper()} {date}: {decision}")
+        print(final_state.get("final_trade_decision") or "")
+
+
 @app.command()
 def analyze(
     checkpoint: bool = typer.Option(
@@ -1209,11 +1240,31 @@ def analyze(
         "--clear-checkpoints",
         help="Delete all saved checkpoints before running (force fresh start).",
     ),
+    ticker: str = typer.Option(
+        None,
+        "--ticker",
+        help="Ticker symbol for headless (non-interactive) mode.",
+    ),
+    date: str = typer.Option(
+        None,
+        "--date",
+        help="Trade date (YYYY-MM-DD) for headless mode. Requires --ticker.",
+    ),
+    json_output: bool = typer.Option(
+        False,
+        "--json",
+        help="In headless mode, print the result as a single JSON object.",
+    ),
 ):
     if clear_checkpoints:
         from tradingagents.graph.checkpointer import clear_all_checkpoints
         n = clear_all_checkpoints(DEFAULT_CONFIG["data_cache_dir"])
         console.print(f"[yellow]Cleared {n} checkpoint(s).[/yellow]")
+    if ticker:
+        if not date:
+            raise typer.BadParameter("--date is required when --ticker is given")
+        run_headless_analysis(ticker, date, json_output)
+        return
     run_analysis(checkpoint=checkpoint)
 
 

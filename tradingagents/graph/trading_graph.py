@@ -36,7 +36,8 @@ from tradingagents.agents.utils.agent_utils import (
     get_income_statement,
     get_news,
     get_insider_transactions,
-    get_global_news
+    get_global_news,
+    research_web
 )
 
 from .checkpointer import checkpoint_step, clear_checkpoint, get_checkpointer, thread_id
@@ -154,6 +155,9 @@ class TradingAgentsGraph:
 
     def _create_tool_nodes(self) -> Dict[str, ToolNode]:
         """Create tool nodes for different data sources using abstract methods."""
+        # Opt-in live-web research via the Webwright browser agent: slow and
+        # LLM-costly, so it is offered only to the evidence-hungry analysts.
+        web_tools = [research_web] if self.config.get("web_research_enabled") else []
         return {
             "market": ToolNode(
                 [
@@ -168,6 +172,7 @@ class TradingAgentsGraph:
                     # News tools for social media analysis
                     get_news,
                 ]
+                + web_tools
             ),
             "news": ToolNode(
                 [
@@ -176,6 +181,7 @@ class TradingAgentsGraph:
                     get_global_news,
                     get_insider_transactions,
                 ]
+                + web_tools
             ),
             "fundamentals": ToolNode(
                 [
@@ -185,6 +191,7 @@ class TradingAgentsGraph:
                     get_cashflow,
                     get_income_statement,
                 ]
+                + web_tools
             ),
         }
 

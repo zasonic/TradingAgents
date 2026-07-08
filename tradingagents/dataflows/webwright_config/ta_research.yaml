@@ -1,0 +1,13 @@
+# Webwright config overlay for TradingAgents research tasks.
+#
+# Stacked on top of Webwright's own defaults (base.yaml + model yaml) by
+# tradingagents.dataflows.webwright_research. Tuned for short, read-only
+# evidence gathering: local Playwright (no Browserbase credentials), a tight
+# step budget, and no model-judged self-reflection gate.
+
+agent:
+  step_limit: 25
+  require_self_reflection_success: false
+
+environment:
+  browser_mode: local

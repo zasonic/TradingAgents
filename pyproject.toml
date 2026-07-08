@@ -32,6 +32,9 @@ dependencies = [
     "yfinance>=0.2.63",
 ]
 
+[project.optional-dependencies]
+openbb = ["openbb>=4.7.1"]
+
 [project.scripts]
 tradingagents = "cli.main:app"
 
@@ -40,6 +43,7 @@ include = ["tradingagents*", "cli*"]
 
 [tool.setuptools.package-data]
 cli = ["static/*"]
+tradingagents = ["dataflows/webwright_config/*.yaml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
